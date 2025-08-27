@@ -1,0 +1,44 @@
+services:
+  broker:
+    image: rmohr/activemq:5.15.9
+    environment:
+      - ACTIVEMQ_ADMIN_LOGIN=admin
+      - ACTIVEMQ_ADMIN_PASSWORD=admin
+      - ACTIVEMQ_OPTS=-Xmx512m
+    ports:
+      - "61616:61616"
+      - "8161:8161"
+    volumes:
+      - ./activemq-data:/data/activemq
+      - ./activemq-log:/var/log/activemq
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8161/admin"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  producer:
+    build: { context: ., dockerfile: producer-service/Dockerfile }
+    image: mq-producer:latest
+    environment:
+      - BROKER_URL=failover:(tcp://broker:61616)?randomize=false&maxReconnectAttempts=-1&initialReconnectDelay=1000
+      - BROKER_USER=admin
+      - BROKER_PASSWORD=admin
+      - MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,info
+      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=always
+    ports: ["8080:8080"]
+    depends_on: [broker]           # ⬅️ plain depends_on
+    restart: on-failure
+
+  worker:
+    build: { context: ., dockerfile: worker-service/Dockerfile }
+    image: mq-worker:latest
+    environment:
+      - BROKER_URL=failover:(tcp://broker:61616)?randomize=false&maxReconnectAttempts=-1&initialReconnectDelay=1000
+      - BROKER_USER=admin
+      - BROKER_PASSWORD=admin
+      - WORKER_CONCURRENCY=2
+      - MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health,info
+      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=always
+    depends_on: [broker]
+    restart: on-failure

@@ -1,0 +1,13 @@
+<project>
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>org.example</groupId>
+    <artifactId>workspace-aggregator</artifactId>
+    <version>0.0.0</version>
+    <packaging>pom</packaging>
+    <modules>
+        <module>common/bom</module>
+        <module>common/lib</module>
+        <module>producer-service</module>
+        <module>worker-service</module>
+    </modules>
+</project>

@@ -1,0 +1,23 @@
+# ActiveMQ data directories
+activemq-data/
+activemq-log/
+
+# Maven build artifacts
+target/
+*/target/
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker
+.dockerignore
+
+# Logs
+*.log
+logs/

@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: worker-service
+  activemq:
+    broker-url: ${BROKER_URL}
+    user: ${BROKER_USER}
+    password: ${BROKER_PASSWORD}
+  jms:
+    listener:
+      acknowledge-mode: auto
+
+# picked up by @JmsListener(concurrency = "${worker.concurrency:2}")
+worker:
+  concurrency: ${WORKER_CONCURRENCY:2}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true

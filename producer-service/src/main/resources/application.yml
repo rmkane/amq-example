@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: producer-service
+  activemq:
+    broker-url: ${BROKER_URL}
+    user: ${BROKER_USER}
+    password: ${BROKER_PASSWORD}
+  jms:
+    template:
+      # not strictly required (you already pass the queue), but handy
+      default-destination: work.queue
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+
+logging:
+  level:
+    org.apache.activemq: INFO
+    org.apache.activemq.artemis: INFO
