@@ -45,6 +45,51 @@ docker compose logs -f worker
 
 # Check broker logs
 docker compose logs broker
+
+# Check producer logs
+docker compose logs producer
+
+# Check worker logs
+docker compose logs worker
+```
+
+### 📝 Logging & Monitoring
+
+The services now include comprehensive logging for better observability:
+
+**Producer Service Logs:**
+
+- API request/response logging
+- Message publishing details
+- Error handling and validation
+- JMS connection status
+
+**Worker Service Logs:**
+
+- Message processing start/completion
+- Worker identification and concurrency
+- Error handling with stack traces
+- JMS listener status
+
+**Log Levels:**
+
+- `INFO`: Normal operations and important events
+- `WARN`: Non-critical issues (e.g., exceeded limits)
+- `ERROR`: Failures and exceptions
+- `DEBUG`: Detailed JMS operations
+
+**Viewing Logs:**
+
+```shell
+# Follow producer logs in real-time
+docker compose logs -f producer
+
+# Follow worker logs in real-time  
+docker compose logs -f worker
+
+# View recent logs with timestamps
+docker compose logs --tail=50 producer
+docker compose logs --tail=50 worker
 ```
 
 ## 🔧 ActiveMQ Console
@@ -67,6 +112,27 @@ curl -u admin:admin http://localhost:8161/api/jolokia/exec/org.apache.activemq:t
 # Get queue details
 curl -u admin:admin http://localhost:8161/api/jolokia/read/org.apache.activemq:type=Broker,brokerName=localhost,type=Queue,destinationName=work.queue
 ```
+
+### 🔍 **Identifying Workers in ActiveMQ Web UI**
+
+**Problem**: The web console shows cryptic connection IDs instead of readable worker names.
+
+**Solution**: Each worker now uses a custom client ID based on its container hostname.
+
+**In the Web Console** (`/queueConsumers.jsp`):
+
+- **Client ID**: Will show `amq-example-worker-1`, `amq-example-worker-2`, etc.
+- **Connection ID**: Still cryptic but now linked to readable client IDs
+- **Message Counts**: See how many messages each worker processed
+
+**Benefits**:
+
+- ✅ **Clear Identification**: Know exactly which worker is which
+- ✅ **Performance Tracking**: Monitor individual worker message counts
+- ✅ **Debugging**: Easily identify problematic workers
+- ✅ **Load Balancing**: Verify message distribution across workers
+
+**Note**: After scaling workers, rebuild and restart to see the new client IDs in the web console.
 
 ## 🛠️ Available Commands
 

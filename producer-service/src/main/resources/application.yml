@@ -28,6 +28,11 @@ logging:
   level:
     org.apache.activemq: INFO
     org.apache.activemq.artemis: INFO
+    org.example.producer: INFO
+    org.springframework.jms: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
 
 # OpenAPI/Swagger Configuration
 springdoc:

@@ -5,6 +5,8 @@ import org.example.producer.dto.PublishResponse;
 import org.example.producer.dto.ErrorResponse;
 import org.example.producer.service.MessagePublishingService;
 import org.springframework.web.bind.annotation.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -18,6 +20,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @RequestMapping("/api")
 @Tag(name = "Message Publishing", description = "APIs for publishing messages to ActiveMQ queues")
 public class PublishController {
+    private static final Logger logger = LoggerFactory.getLogger(PublishController.class);
+    
     private final MessagePublishingService messagePublishingService;
 
     public PublishController(MessagePublishingService messagePublishingService) {
@@ -59,7 +63,15 @@ public class PublishController {
         )
         @RequestParam(name = "count", defaultValue = "1") int count
     ) {
-        int queuedCount = messagePublishingService.publishMessages(count);
-        return Map.of("queued", queuedCount, "queue", "work.queue");
+        logger.info("Received request to publish {} messages", count);
+        
+        try {
+            int queuedCount = messagePublishingService.publishMessages(count);
+            logger.info("Successfully published {} messages, returning response", queuedCount);
+            return Map.of("queued", queuedCount, "queue", "work.queue");
+        } catch (Exception e) {
+            logger.error("Failed to publish messages - count: {}, error: {}", count, e.getMessage(), e);
+            throw e;
+        }
     }
 }
