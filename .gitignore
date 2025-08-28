@@ -1,6 +1,5 @@
 # ActiveMQ data directories
 activemq-data/
-activemq-log/
 
 # Maven build artifacts
 target/

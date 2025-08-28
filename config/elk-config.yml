@@ -1,0 +1,61 @@
+# ELK Stack Configuration
+# This file contains all configuration for Elasticsearch, Logstash, and Kibana
+
+elasticsearch:
+  # Basic settings
+  discovery.type: "single-node"
+  xpack.security.enabled: false
+  es_java_opts: "-Xms512m -Xmx512m"
+  
+  # Network settings
+  network.host: "0.0.0.0"
+  http.port: 9200
+  
+  # Index settings
+  index.number_of_shards: 1
+  index.number_of_replicas: 0
+
+logstash:
+  # Basic settings
+  http.host: "0.0.0.0"
+  xpack.monitoring.enabled: true
+  xpack.monitoring.elasticsearch.hosts: ["http://elasticsearch:9200"]
+  
+  # Pipeline settings
+  pipeline.workers: 2
+  pipeline.batch.size: 125
+  pipeline.batch.delay: 50
+  
+  # Input configuration
+  inputs:
+    - type: "tcp"
+      port: 5000
+      codec: "json"
+  
+  # Output configuration
+  outputs:
+    - type: "elasticsearch"
+      hosts: ["elasticsearch:9200"]
+      index: "logs-%{+YYYY.MM.dd}"
+      template_name: "logs"
+      template_pattern: "logs-*"
+      number_of_shards: 1
+      number_of_replicas: 0
+
+kibana:
+  # Basic settings
+  server.host: "0.0.0.0"
+  server.port: 5601
+  
+  # Elasticsearch connection
+  elasticsearch.hosts: ["http://elasticsearch:9200"]
+  
+  # Default settings (removed - will use Kibana default)
+  
+  # Security settings (disabled for development)
+  xpack.security.enabled: false
+  xpack.encryptedSavedObjects.encryptionKey: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  
+  # Auto-configure data views (deprecated in 8.x, handled via API)
+  # auto_create_data_views: true
+  # default_data_view: "logs-*"

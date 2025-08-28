@@ -1,11 +1,43 @@
+<!-- omit in toc -->
 # ActiveMQ Example
 
-A complete example demonstrating ActiveMQ message queuing with Spring Boot producer and worker services.
+A complete example demonstrating ActiveMQ message queuing with Spring Boot producer and worker services, now with centralized logging via the ELK stack.
+
+<!-- omit in toc -->
+## Table of contents
+
+- [🚀 Quick Start](#-quick-start)
+- [📊 Monitoring \& Health](#-monitoring--health)
+  - [Service Health](#service-health)
+  - [API Documentation](#api-documentation)
+  - [Message Flow](#message-flow)
+- [📈 Centralized Logging with ELK Stack](#-centralized-logging-with-elk-stack)
+  - [🐘 ELK Stack Components](#-elk-stack-components)
+  - [🔧 Configuration Management](#-configuration-management)
+  - [🔍 Accessing Kibana](#-accessing-kibana)
+  - [🚀 Quick Start with ELK](#-quick-start-with-elk)
+  - [📊 Log Examples in Kibana](#-log-examples-in-kibana)
+  - [📝 Logging \& Monitoring](#-logging--monitoring)
+- [🔧 ActiveMQ Console](#-activemq-console)
+  - [Web Console](#web-console)
+  - [Alternative: Jolokia REST API](#alternative-jolokia-rest-api)
+  - [🔍 Identifying Workers in ActiveMQ Web UI](#-identifying-workers-in-activemq-web-ui)
+- [🛠️ Available Commands](#️-available-commands)
+- [🚨 Troubleshooting](#-troubleshooting)
+  - [API Returns 500 Error](#api-returns-500-error)
+  - [ActiveMQ Console Issues](#activemq-console-issues)
+  - [Service Connection Problems](#service-connection-problems)
+- [🏗️ Architecture](#️-architecture)
+- [📝 Development](#-development)
+
 
 ## 🚀 Quick Start
 
 ```shell
-# Build and start all services
+# Build and start all services including ELK stack
+./scripts/start-with-kibana.sh
+
+# Or use the traditional method
 make && make up
 
 # Verify services are running
@@ -53,6 +85,80 @@ docker compose logs producer
 docker compose logs worker
 ```
 
+## 📈 Centralized Logging with ELK Stack
+
+The project now includes a complete ELK (Elasticsearch, Logstash, Kibana) stack for centralized logging and monitoring, with all configuration consolidated in one place.
+
+### 🐘 ELK Stack Components
+
+- **Elasticsearch** (Port 9200): Log storage and indexing
+- **Logstash** (Port 5001 TCP/UDP, 9600 HTTP): Log collection and processing
+- **Kibana** (Port 5601): Log visualization and analysis
+
+### 🔧 Configuration Management
+
+All ELK configuration is now consolidated in the `config/` directory:
+
+```bash
+config/
+├── elk-config.yml           # Main configuration for all services
+├── load-config.sh           # Configuration loader script
+├── elasticsearch/           # Elasticsearch settings
+├── logstash/               # Logstash pipeline config
+└── kibana/                 # Kibana settings
+```
+
+**Benefits:**
+
+- ✅ **Single source of truth** for all ELK settings
+- ✅ **Organized structure** by service
+- ✅ **Easy customization** and maintenance
+- ✅ **Version controlled** configuration
+
+### 🔍 Accessing Kibana
+
+1. **Open Kibana**: <http://localhost:5601>
+2. **Create Index Pattern**:
+   - Go to Stack Management → Index Patterns
+   - Create pattern: `logs-*`
+   - Set time field: `@timestamp`
+3. **View Logs**: Go to Discover to see all your application logs
+
+### 🚀 Quick Start with ELK
+
+```shell
+# Start everything including ELK stack
+./scripts/start-with-kibana.sh
+
+# Or manually
+docker-compose up -d
+
+# Load configuration
+./scripts/load-config.sh
+```
+
+**Note**: First startup may take 2-3 minutes for Elasticsearch and Kibana to be ready.
+
+### 📊 Log Examples in Kibana
+
+**Producer Service Logs**:
+
+- Message publishing start/completion
+- Request validation and limits
+- JMS connection status
+
+**Worker Service Logs**:
+
+- Message processing events
+- Worker identification
+- Error handling details
+
+**Filtering in Kibana**:
+
+- `service: producer-service` - View only producer logs
+- `level: ERROR` - View only error logs
+- `@timestamp:[now-1h TO now]` - Last hour's logs
+
 ### 📝 Logging & Monitoring
 
 The services now include comprehensive logging for better observability:
@@ -90,6 +196,9 @@ docker compose logs -f worker
 # View recent logs with timestamps
 docker compose logs --tail=50 producer
 docker compose logs --tail=50 worker
+
+# View logs in Kibana (recommended)
+# Open http://localhost:5601 → Discover
 ```
 
 ## 🔧 ActiveMQ Console
@@ -113,7 +222,7 @@ curl -u admin:admin http://localhost:8161/api/jolokia/exec/org.apache.activemq:t
 curl -u admin:admin http://localhost:8161/api/jolokia/read/org.apache.activemq:type=Broker,brokerName=localhost,type=Queue,destinationName=work.queue
 ```
 
-### 🔍 **Identifying Workers in ActiveMQ Web UI**
+### 🔍 Identifying Workers in ActiveMQ Web UI
 
 **Problem**: The web console shows cryptic connection IDs instead of readable worker names.
 
