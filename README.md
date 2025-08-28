@@ -24,6 +24,16 @@ curl -s http://localhost:8080/actuator/health | jq .
 docker compose ps
 ```
 
+### API Documentation
+
+```shell
+# Swagger UI (Interactive API docs)
+# Visit: http://localhost:8080/swagger-ui.html
+
+# OpenAPI JSON specification
+curl -s http://localhost:8080/api-docs | jq .
+```
+
 ### Message Flow
 
 ```shell
@@ -42,7 +52,7 @@ docker compose logs broker
 ### Web Console
 
 > **Note:** Using classic ActiveMQ 5.x with reliable web console at <http://localhost:8161/admin>
-> 
+>
 > **Credentials:** `admin` / `admin`
 
 ### Alternative: Jolokia REST API

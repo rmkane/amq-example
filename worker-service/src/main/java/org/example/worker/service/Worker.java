@@ -1,4 +1,4 @@
-package org.example.worker;
+package org.example.worker.service;
 
 import static org.example.common.JmsNames.WORK_QUEUE;
 
