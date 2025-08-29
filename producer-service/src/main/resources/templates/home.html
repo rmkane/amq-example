@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">ActiveMQ Producer Service</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+    <div class="container text-center">
+        <div class="logo">🚀</div>
+        <h1 th:text="${title}">ActiveMQ Producer Service</h1>
+        <p class="subtitle">
+            A Spring Boot service for publishing messages to ActiveMQ queues with a modern web interface
+        </p>
+        
+        <div class="card">
+            <h3>Quick Actions</h3>
+            <p>Publish messages directly from the web interface or explore the REST API</p>
+            <a href="/publish-form" class="btn">Publish Messages</a>
+            <a th:href="${apiDocs}" class="btn btn-secondary btn-spaced">API Documentation</a>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <h4>📡 REST API</h4>
+                <p>Full REST API with OpenAPI documentation and Swagger UI</p>
+            </div>
+            <div class="feature">
+                <h4>💬 Message Queue</h4>
+                <p>Publish messages to ActiveMQ queues for asynchronous processing</p>
+            </div>
+            <div class="feature">
+                <h4>📊 Monitoring</h4>
+                <p>Health checks and metrics via Spring Boot Actuator</p>
+            </div>
+            <div class="feature">
+                <h4>🔍 Logging</h4>
+                <p>Centralized logging with ELK stack integration</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3>System Status</h3>
+            <p>Check the health of your services</p>
+            <a th:href="${healthCheck}" class="btn btn-secondary">Health Check</a>
+        </div>
+    </div>
+</body>
+</html>

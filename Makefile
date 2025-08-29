@@ -12,6 +12,9 @@ help: Makefile # Show available commands
 	@awk -F':.*#' '/^[A-Za-z0-9_.-]+:.*#/ { \
 		printf "  \033[93m%-20s\033[0m \033[92m%s\033[0m\n", $$1, $$2 \
 	}' $<
+	@printf "\n\033[93mWeb Interface:\033[0m\n"
+	@printf "  \033[93m%-20s\033[0m \033[92m%s\033[0m\n" "http://localhost:8080" "Producer web interface"
+	@printf "  \033[93m%-20s\033[0m \033[92m%s\033[0m\n" "http://localhost:8080/swagger-ui.html" "REST API docs"
 
 build: # build common-lib (if present) + services + images
 	$(MVN) -q -DskipTests -f common/bom/pom.xml install

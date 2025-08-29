@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Publish Messages</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+    <div class="container narrow">
+        <div class="header">
+            <div class="logo">💬</div>
+            <h1 th:text="${title}">Publish Messages</h1>
+            <p class="subtitle">Send messages to the ActiveMQ work queue</p>
+        </div>
+        
+        <div class="info">
+            <strong>💡 Tip:</strong> Messages will be processed asynchronously by worker services. 
+            You can monitor the queue and processing in the ActiveMQ admin console.
+        </div>
+        
+        <form id="publishForm">
+            <div class="form-group">
+                <label for="count">Number of Messages:</label>
+                <input type="number" id="count" name="count" min="1" max="100" value="5" required>
+            </div>
+            
+            <button type="submit" class="btn btn-full" id="submitBtn">Publish Messages</button>
+        </form>
+        
+        <a href="/" class="btn btn-secondary btn-full">← Back to Home</a>
+        
+        <div id="result" class="result" style="display: none;"></div>
+    </div>
+
+    <script>
+        document.getElementById('publishForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const resultDiv = document.getElementById('result');
+            const count = document.getElementById('count').value;
+            
+            // Disable button and show loading state
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Publishing...';
+            resultDiv.style.display = 'none';
+            
+            try {
+                const response = await fetch('/publish-web', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `count=${count}`
+                });
+                
+                const result = await response.text();
+                
+                resultDiv.textContent = result;
+                resultDiv.className = response.ok ? 'result success' : 'result error';
+                resultDiv.style.display = 'block';
+                
+                if (response.ok) {
+                    // Reset form on success
+                    document.getElementById('count').value = '5';
+                }
+                
+            } catch (error) {
+                resultDiv.textContent = 'Error: Network error occurred';
+                resultDiv.className = 'result error';
+                resultDiv.style.display = 'block';
+            } finally {
+                // Re-enable button
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Publish Messages';
+            }
+        });
+    </script>
+</body>
+</html>
